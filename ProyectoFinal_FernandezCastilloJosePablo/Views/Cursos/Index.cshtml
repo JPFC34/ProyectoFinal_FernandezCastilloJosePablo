@@ -1,4 +1,4 @@
-@model IEnumerable<Curso>
+@model ListaPaginada<Curso>
 @{
     ViewData["Title"] = "Cursos";
 }
@@ -13,10 +13,15 @@
             <option value="">Todas las carreras</option>
         </select>
     </div>
+    <div class="col-md-2">
+        <select name="creditos" asp-items="@((SelectList)ViewBag.Creditos)" class="form-select">
+            <option value="">Créditos</option>
+        </select>
+    </div>
     <div class="col-auto"><button class="btn btn-uhcr">Filtrar</button> <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
 </form>
 <table class="table tabla-uhcr align-middle">
-    <thead><tr><th>Código</th><th>Curso</th><th>Carrera</th><th>Créd.</th><th>Cupo</th><th>Horario</th><th>Docente</th><th class="text-end">Acciones</th></tr></thead>
+    <thead><tr><th>Código</th><th>Curso</th><th>Carrera</th><th>Créd.</th><th>Cupo</th><th>Horario</th><th>Aula</th><th>Docente</th><th class="text-end">Acciones</th></tr></thead>
     <tbody>
     @foreach (var c in Model)
     {
@@ -27,6 +32,7 @@
             <td>@c.Creditos</td>
             <td>@c.CupoMaximo</td>
             <td>@c.Horario</td>
+            <td>@(c.Aula?.Codigo ?? "—")</td>
             <td>@if (c.Docente != null) { <span>@c.Docente.Nombre</span> } else { <span class="badge bg-warning text-dark">Sin asignar</span> }</td>
             <td class="text-end">
                 <a asp-action="Editar" asp-route-id="@c.Id" class="btn btn-sm btn-uhcr">✏️ Editar</a>
@@ -38,7 +44,8 @@
     }
     @if (!Model.Any())
     {
-        <tr><td colspan="8" class="text-center text-muted">No se encontraron cursos.</td></tr>
+        <tr><td colspan="9" class="text-center text-muted">No se encontraron cursos.</td></tr>
     }
     </tbody>
 </table>
+<partial name="_Paginador" model="Model" />

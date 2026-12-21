@@ -12,10 +12,11 @@ public class Matricula
     public int CursoId { get; set; }
     public Curso? Curso { get; set; }
 
+    public int PeriodoAcademicoId { get; set; }
+    public PeriodoAcademico? PeriodoAcademico { get; set; }
+
     [Display(Name = "Fecha de matrícula")]
     public DateTime Fecha { get; set; } = DateTime.Now;
 
-    [StringLength(30)]
-    [Display(Name = "Período")]
-    public string Periodo { get; set; } = "I Ciclo 2026";
+    public Nota? Nota { get; set; }
 }

@@ -9,17 +9,18 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Controllers;
 [Authorize(Roles = "Administrador")]
 public class DocentesController : Controller
 {
+    private const int TamanoPagina = 5;
     private readonly ApplicationDbContext _db;
 
     public DocentesController(ApplicationDbContext db) => _db = db;
 
-    public async Task<IActionResult> Index(string? buscar)
+    public async Task<IActionResult> Index(string? buscar, int pagina = 1)
     {
         var consulta = _db.Docentes.Include(d => d.Cursos).AsQueryable();
         if (!string.IsNullOrWhiteSpace(buscar))
             consulta = consulta.Where(d => d.Nombre.Contains(buscar) || d.Especialidad.Contains(buscar) || d.Correo.Contains(buscar));
         ViewBag.Buscar = buscar;
-        return View(await consulta.OrderBy(d => d.Nombre).ToListAsync());
+        return View(await ListaPaginada<Docente>.CrearAsync(consulta.OrderBy(d => d.Nombre), pagina, TamanoPagina));
     }
 
     [HttpGet]

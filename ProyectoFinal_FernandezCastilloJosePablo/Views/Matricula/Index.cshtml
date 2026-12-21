@@ -1,0 +1,49 @@
+@model MiMatriculaViewModel
+@{
+    ViewData["Title"] = "Mi matrícula";
+}
+@Html.AntiForgeryToken()
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">📝 Mi matrícula</h1>
+    <div>
+        <a asp-controller="Catalogo" asp-action="Index" class="btn btn-dorado">+ Agregar cursos</a>
+        <a asp-action="Comprobante" class="btn btn-uhcr">📄 Ver comprobante</a>
+    </div>
+</div>
+<div class="alert alert-info">
+    @if (Model.Periodo != null)
+    {
+        <span>Período abierto: <strong>@Model.Periodo.Nombre</strong>.</span>
+    }
+    else
+    {
+        <span>La matrícula está cerrada actualmente.</span>
+    }
+    Total de créditos matriculados: <strong id="totalCreditos">@Model.TotalCreditos</strong>
+</div>
+<div id="mensajeAjax" class="alert d-none" role="alert"></div>
+<table class="table tabla-uhcr align-middle">
+    <thead>
+        <tr><th>Código</th><th>Curso</th><th>Créd.</th><th>Docente</th><th>Horario</th><th>Aula</th><th class="text-end">Acción</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var m in Model.Matriculas)
+    {
+        <tr id="fila-@m.CursoId">
+            <td>@m.Curso?.Codigo</td>
+            <td>@m.Curso?.Nombre</td>
+            <td>@m.Curso?.Creditos</td>
+            <td>@(m.Curso?.Docente?.Nombre ?? "Por asignar")</td>
+            <td>@m.Curso?.Horario</td>
+            <td>@(m.Curso?.Aula?.Codigo ?? "Por asignar")</td>
+            <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-accion="Retirar" data-curso="@m.CursoId">Retirar</button>
+            </td>
+        </tr>
+    }
+    @if (!Model.Matriculas.Any())
+    {
+        <tr><td colspan="7" class="text-center text-muted">Aún no has matriculado cursos en este período.</td></tr>
+    }
+    </tbody>
+</table>

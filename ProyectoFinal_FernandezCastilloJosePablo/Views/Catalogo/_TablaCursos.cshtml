@@ -1,0 +1,46 @@
+@model CatalogoViewModel
+<table class="table tabla-uhcr align-middle">
+    <thead>
+        <tr><th>Código</th><th>Curso</th><th>Créd.</th><th>Docente</th><th>Horario</th><th>Aula</th><th>Cupos</th><th class="text-end">Acción</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        var c = item.Curso;
+        <tr>
+            <td>@c.Codigo</td>
+            <td>@c.Nombre</td>
+            <td>@c.Creditos</td>
+            <td>@(c.Docente?.Nombre ?? "Por asignar")</td>
+            <td>@c.Horario</td>
+            <td>@(c.Aula?.Codigo ?? "Por asignar")</td>
+            <td>
+                @if (item.CuposDisponibles > 0) { <span class="badge badge-ok">@item.CuposDisponibles de @c.CupoMaximo</span> }
+                else { <span class="badge badge-lleno">Cupo lleno</span> }
+            </td>
+            <td class="text-end">
+                @if (item.Matriculado)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-accion="Retirar" data-curso="@c.Id" disabled="@(Model.Periodo == null)">Retirar</button>
+                }
+                else if (Model.Periodo == null)
+                {
+                    <button type="button" class="btn btn-sm btn-secondary" disabled>Matrícula cerrada</button>
+                }
+                else if (item.CuposDisponibles <= 0)
+                {
+                    <button type="button" class="btn btn-sm btn-secondary" disabled>Cupo lleno</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-sm btn-dorado" data-accion="Matricular" data-curso="@c.Id">Matricular</button>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Items.Any())
+    {
+        <tr><td colspan="8" class="text-center text-muted">No se encontraron cursos con esos criterios.</td></tr>
+    }
+    </tbody>
+</table>

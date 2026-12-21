@@ -220,6 +220,35 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Aula", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Capacidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Edificio")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("Aulas");
+                });
+
             modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Carrera", b =>
                 {
                     b.Property<int>("Id")
@@ -260,6 +289,9 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AulaId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CarreraId")
                         .HasColumnType("int");
 
@@ -288,6 +320,8 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AulaId");
 
                     b.HasIndex("CarreraId");
 
@@ -388,18 +422,72 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Periodo")
+                    b.Property<int>("PeriodoAcademicoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CursoId");
+
+                    b.HasIndex("PeriodoAcademicoId");
+
+                    b.HasIndex("EstudianteId", "CursoId", "PeriodoAcademicoId")
+                        .IsUnique();
+
+                    b.ToTable("Matriculas");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Nota", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MatriculaId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatriculaId")
+                        .IsUnique();
+
+                    b.ToTable("Notas");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.PeriodoAcademico", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Abierto")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("FechaFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CursoId");
-
-                    b.HasIndex("EstudianteId");
-
-                    b.ToTable("Matriculas");
+                    b.ToTable("Periodos");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -455,6 +543,11 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
 
             modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Curso", b =>
                 {
+                    b.HasOne("ProyectoFinal_FernandezCastilloJosePablo.Models.Aula", "Aula")
+                        .WithMany("Cursos")
+                        .HasForeignKey("AulaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ProyectoFinal_FernandezCastilloJosePablo.Models.Carrera", "Carrera")
                         .WithMany("Cursos")
                         .HasForeignKey("CarreraId")
@@ -465,6 +558,8 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
                         .WithMany("Cursos")
                         .HasForeignKey("DocenteId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Aula");
 
                     b.Navigation("Carrera");
 
@@ -496,9 +591,33 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ProyectoFinal_FernandezCastilloJosePablo.Models.PeriodoAcademico", "PeriodoAcademico")
+                        .WithMany("Matriculas")
+                        .HasForeignKey("PeriodoAcademicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Curso");
 
                     b.Navigation("Estudiante");
+
+                    b.Navigation("PeriodoAcademico");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Nota", b =>
+                {
+                    b.HasOne("ProyectoFinal_FernandezCastilloJosePablo.Models.Matricula", "Matricula")
+                        .WithOne("Nota")
+                        .HasForeignKey("ProyectoFinal_FernandezCastilloJosePablo.Models.Nota", "MatriculaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Matricula");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Aula", b =>
+                {
+                    b.Navigation("Cursos");
                 });
 
             modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Carrera", b =>
@@ -519,6 +638,16 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Data.Migrations
                 });
 
             modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Estudiante", b =>
+                {
+                    b.Navigation("Matriculas");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.Matricula", b =>
+                {
+                    b.Navigation("Nota");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_FernandezCastilloJosePablo.Models.PeriodoAcademico", b =>
                 {
                     b.Navigation("Matriculas");
                 });

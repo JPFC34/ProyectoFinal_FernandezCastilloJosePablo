@@ -27,6 +27,9 @@ builder.Services.ConfigureApplicationCookie(opciones =>
     opciones.AccessDeniedPath = "/Cuenta/AccesoDenegado";
 });
 
+// Las solicitudes AJAX envían el token antifalsificación en este encabezado
+builder.Services.AddAntiforgery(opciones => opciones.HeaderName = "RequestVerificationToken");
+
 builder.Services.AddControllersWithViews(opciones =>
 {
     opciones.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;

@@ -1,0 +1,31 @@
+@model List<Matricula>
+@{
+    ViewData["Title"] = "Mis notas";
+    var conNota = Model.Where(m => m.Nota != null).ToList();
+    var promedio = conNota.Any() ? conNota.Average(m => m.Nota!.Valor) : 0m;
+}
+<h1>⭐ Mis notas</h1>
+<div class="alert alert-info">Promedio general: <strong>@promedio.ToString("0.00")</strong> (nota mínima para aprobar: 70)</div>
+<table class="table tabla-uhcr align-middle">
+    <thead><tr><th>Período</th><th>Código</th><th>Curso</th><th>Nota</th><th>Estado</th></tr></thead>
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.PeriodoAcademico?.Nombre</td>
+            <td>@m.Curso?.Codigo</td>
+            <td>@m.Curso?.Nombre</td>
+            <td>@(m.Nota != null ? m.Nota.Valor.ToString("0.##") : "—")</td>
+            <td>
+                @if (m.Nota == null) { <span class="badge bg-secondary">En curso</span> }
+                else if (m.Nota.Valor >= 70) { <span class="badge badge-ok">Aprobado</span> }
+                else { <span class="badge badge-lleno">Reprobado</span> }
+            </td>
+        </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="5" class="text-center text-muted">Todavía no tienes cursos matriculados.</td></tr>
+    }
+    </tbody>
+</table>

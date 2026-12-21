@@ -10,27 +10,36 @@ namespace ProyectoFinal_FernandezCastilloJosePablo.Controllers;
 [Authorize(Roles = "Administrador")]
 public class CursosController : Controller
 {
+    private const int TamanoPagina = 5;
     private readonly ApplicationDbContext _db;
 
     public CursosController(ApplicationDbContext db) => _db = db;
 
-    private async Task CargarListasAsync(int? carreraId = null, int? docenteId = null)
+    private async Task CargarListasAsync(int? carreraId = null, int? docenteId = null, int? aulaId = null)
     {
         ViewBag.Carreras = new SelectList(await _db.Carreras.OrderBy(c => c.Nombre).ToListAsync(), "Id", "Nombre", carreraId);
         ViewBag.Docentes = new SelectList(await _db.Docentes.OrderBy(d => d.Nombre).ToListAsync(), "Id", "Nombre", docenteId);
+        var aulas = await _db.Aulas.OrderBy(a => a.Codigo)
+            .Select(a => new { a.Id, Texto = a.Codigo + " - " + a.Edificio }).ToListAsync();
+        ViewBag.Aulas = new SelectList(aulas, "Id", "Texto", aulaId);
     }
 
-    public async Task<IActionResult> Index(string? buscar, int? carreraId)
+    public async Task<IActionResult> Index(string? buscar, int? carreraId, int? creditos, int pagina = 1)
     {
-        var consulta = _db.Cursos.Include(c => c.Carrera).Include(c => c.Docente).AsQueryable();
+        var consulta = _db.Cursos.Include(c => c.Carrera).Include(c => c.Docente).Include(c => c.Aula).AsQueryable();
         if (!string.IsNullOrWhiteSpace(buscar))
             consulta = consulta.Where(c => c.Codigo.Contains(buscar) || c.Nombre.Contains(buscar));
         if (carreraId.HasValue)
             consulta = consulta.Where(c => c.CarreraId == carreraId);
+        if (creditos.HasValue)
+            consulta = consulta.Where(c => c.Creditos == creditos);
 
-        await CargarListasAsync(carreraId);
+        ViewBag.Carreras = new SelectList(await _db.Carreras.OrderBy(c => c.Nombre).ToListAsync(), "Id", "Nombre", carreraId);
+        var valoresCreditos = await _db.Cursos.Select(c => c.Creditos).Distinct().OrderBy(x => x).ToListAsync();
+        ViewBag.Creditos = new SelectList(valoresCreditos, creditos);
         ViewBag.Buscar = buscar;
-        return View(await consulta.OrderBy(c => c.Codigo).ToListAsync());
+
+        return View(await ListaPaginada<Curso>.CrearAsync(consulta.OrderBy(c => c.Codigo), pagina, TamanoPagina));
     }
 
     [HttpGet]
@@ -47,7 +56,7 @@ public class CursosController : Controller
             ModelState.AddModelError(nameof(curso.Codigo), "Ya existe un curso con ese código.");
         if (!ModelState.IsValid)
         {
-            await CargarListasAsync(curso.CarreraId, curso.DocenteId);
+            await CargarListasAsync(curso.CarreraId, curso.DocenteId, curso.AulaId);
             return View(curso);
         }
 
@@ -62,7 +71,7 @@ public class CursosController : Controller
     {
         var curso = await _db.Cursos.FindAsync(id);
         if (curso == null) return NotFound();
-        await CargarListasAsync(curso.CarreraId, curso.DocenteId);
+        await CargarListasAsync(curso.CarreraId, curso.DocenteId, curso.AulaId);
         return View(curso);
     }
 
@@ -74,7 +83,7 @@ public class CursosController : Controller
             ModelState.AddModelError(nameof(curso.Codigo), "Ya existe un curso con ese código.");
         if (!ModelState.IsValid)
         {
-            await CargarListasAsync(curso.CarreraId, curso.DocenteId);
+            await CargarListasAsync(curso.CarreraId, curso.DocenteId, curso.AulaId);
             return View(curso);
         }
 

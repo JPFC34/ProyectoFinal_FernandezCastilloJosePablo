@@ -1,0 +1,45 @@
+@model List<Matricula>
+@{
+    ViewData["Title"] = "Estudiantes matriculados";
+    var cursoSeleccionado = ViewBag.CursoSeleccionado as int?;
+}
+@Html.AntiForgeryToken()
+<h1>📋 Estudiantes matriculados</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <select name="cursoId" asp-items="@((SelectList)ViewBag.Cursos)" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Seleccione un curso --</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="periodoId" asp-items="@((SelectList)ViewBag.Periodos)" class="form-select" onchange="this.form.submit()"></select>
+    </div>
+</form>
+<div id="mensajeAjax" class="alert d-none" role="alert"></div>
+@if (cursoSeleccionado.HasValue)
+{
+    <p class="text-muted">Cupo usado: <strong>@Model.Count</strong> de <strong>@ViewBag.CupoMaximo</strong></p>
+    <table class="table tabla-uhcr align-middle">
+        <thead><tr><th>Cédula</th><th>Estudiante</th><th>Correo</th><th style="width:150px">Nota (0-100)</th><th class="text-end">Acción</th></tr></thead>
+        <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Estudiante?.Cedula</td>
+                <td>@m.Estudiante?.NombreCompleto</td>
+                <td>@m.Estudiante?.Correo</td>
+                <td><input id="nota-@m.Id" type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" value="@(m.Nota != null ? m.Nota.Valor.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" /></td>
+                <td class="text-end"><button type="button" class="btn btn-sm btn-uhcr" data-matricula="@m.Id">Guardar nota</button></td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">No hay estudiantes matriculados en este curso para el período seleccionado.</td></tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Seleccione un curso para ver sus estudiantes matriculados y registrar notas.</p>
+}
