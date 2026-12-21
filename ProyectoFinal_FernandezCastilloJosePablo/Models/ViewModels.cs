@@ -57,12 +57,32 @@ public class PanelViewModel
     public int TotalCarreras { get; set; }
     public int TotalCursos { get; set; }
     public int TotalDocentes { get; set; }
+    public int TotalMatriculas { get; set; }
     public int CursosSinDocente { get; set; }
+    public string? PeriodoActual { get; set; }
     public List<Estudiante> UltimosEstudiantes { get; set; } = new();
+}
+
+public class CursoCatalogoItem
+{
+    public Curso Curso { get; set; } = new();
+    public int CuposDisponibles { get; set; }
+    public bool Matriculado { get; set; }
 }
 
 public class CatalogoViewModel
 {
     public Estudiante Estudiante { get; set; } = new();
-    public List<Curso> Cursos { get; set; } = new();
+    public PeriodoAcademico? Periodo { get; set; }
+    public List<CursoCatalogoItem> Items { get; set; } = new();
+    public string? Buscar { get; set; }
+    public int? Creditos { get; set; }
+}
+
+public class MiMatriculaViewModel
+{
+    public Estudiante Estudiante { get; set; } = new();
+    public PeriodoAcademico? Periodo { get; set; }
+    public List<Matricula> Matriculas { get; set; } = new();
+    public int TotalCreditos => Matriculas.Sum(m => m.Curso?.Creditos ?? 0);
 }

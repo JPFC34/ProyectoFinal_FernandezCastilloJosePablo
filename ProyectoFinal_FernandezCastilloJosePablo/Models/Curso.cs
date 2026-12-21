@@ -38,5 +38,9 @@ public class Curso
     public int? DocenteId { get; set; }
     public Docente? Docente { get; set; }
 
+    [Display(Name = "Aula")]
+    public int? AulaId { get; set; }
+    public Aula? Aula { get; set; }
+
     public ICollection<Matricula> Matriculas { get; set; } = new List<Matricula>();
 }
