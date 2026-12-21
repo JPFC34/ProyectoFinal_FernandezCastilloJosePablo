@@ -1,0 +1,41 @@
+@model List<PeriodoAcademico>
+@{
+    ViewData["Title"] = "Períodos de matrícula";
+}
+@Html.AntiForgeryToken()
+<h1>📅 Períodos de matrícula</h1>
+<div id="mensajeAjax" class="alert d-none" role="alert"></div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <table class="table tabla-uhcr align-middle">
+            <thead><tr><th>Período</th><th>Inicio</th><th>Fin</th><th>Matrícula</th><th class="text-end">Acción</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Nombre</td>
+                    <td>@p.FechaInicio.ToString("dd/MM/yyyy")</td>
+                    <td>@p.FechaFin.ToString("dd/MM/yyyy")</td>
+                    <td><span class="badge estado-periodo @(p.Abierto ? "badge-ok" : "bg-secondary")">@(p.Abierto ? "Abierta" : "Cerrada")</span></td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-dorado" data-periodo="@p.Id">@(p.Abierto ? "Cerrar" : "Abrir")</button></td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="text-center text-muted">No hay períodos registrados.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-4">
+        <div class="formulario-uhcr">
+            <h4>Registrar período</h4>
+            <form asp-action="Crear" method="post">
+                <div class="mb-3"><label class="form-label">Nombre</label><input name="Nombre" class="form-control" placeholder="Ej: II Ciclo 2027" required /></div>
+                <div class="mb-3"><label class="form-label">Fecha de inicio</label><input name="FechaInicio" type="date" class="form-control" required /></div>
+                <div class="mb-3"><label class="form-label">Fecha de fin</label><input name="FechaFin" type="date" class="form-control" required /></div>
+                <button type="submit" class="btn btn-dorado w-100">Guardar</button>
+            </form>
+        </div>
+    </div>
+</div>

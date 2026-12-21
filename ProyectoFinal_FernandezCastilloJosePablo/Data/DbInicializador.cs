@@ -57,5 +57,70 @@ public static class DbInicializador
 
             await db.SaveChangesAsync();
         }
+
+        // Cursos adicionales (solo se agregan si su código aún no existe)
+        var carrerasPorCodigo = await db.Carreras.ToDictionaryAsync(c => c.Codigo);
+        var docentesPorCorreo = await db.Docentes.ToDictionaryAsync(d => d.Correo);
+        var extras = new (string Codigo, string Nombre, int Creditos, int Cupo, string Horario, string Carrera, string? Docente)[]
+        {
+            ("SIS-140", "Ingeniería de Software", 4, 30, "L-J 10:00", "SIS", "mrojas@uhcr.ac.cr"),
+            ("SIS-150", "Estructuras de Datos", 4, 30, "M-V 14:00", "SIS", "lvega@uhcr.ac.cr"),
+            ("MAT-120", "Álgebra Lineal", 3, 30, "K-J 8:00", "SIS", "amora@uhcr.ac.cr"),
+            ("ADM-120", "Mercadeo", 3, 30, "L-M 14:00", "ADM", null),
+            ("ADM-130", "Finanzas Corporativas", 4, 30, "K-J 16:00", "ADM", null),
+            ("DER-110", "Derecho Civil", 4, 35, "M-V 16:00", "DER", null),
+            ("DER-120", "Derecho Penal", 4, 35, "L-J 18:00", "DER", null)
+        };
+        foreach (var extra in extras)
+        {
+            if (!carrerasPorCodigo.ContainsKey(extra.Carrera)) continue;
+            if (await db.Cursos.AnyAsync(c => c.Codigo == extra.Codigo)) continue;
+
+            int? docenteId = null;
+            if (extra.Docente != null && docentesPorCorreo.TryGetValue(extra.Docente, out var docente))
+                docenteId = docente.Id;
+
+            db.Cursos.Add(new Curso
+            {
+                Codigo = extra.Codigo,
+                Nombre = extra.Nombre,
+                Creditos = extra.Creditos,
+                CupoMaximo = extra.Cupo,
+                Horario = extra.Horario,
+                CarreraId = carrerasPorCodigo[extra.Carrera].Id,
+                DocenteId = docenteId
+            });
+        }
+        await db.SaveChangesAsync();
+
+        if (!await db.Periodos.AnyAsync())
+        {
+            db.Periodos.Add(new PeriodoAcademico
+            {
+                Nombre = "I Ciclo 2027",
+                FechaInicio = new DateTime(2027, 1, 11),
+                FechaFin = new DateTime(2027, 4, 30),
+                Abierto = true
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.Aulas.AnyAsync())
+        {
+            var aulas = new List<Aula>
+            {
+                new() { Codigo = "A-101", Edificio = "Edificio Central", Capacidad = 35 },
+                new() { Codigo = "A-102", Edificio = "Edificio Central", Capacidad = 35 },
+                new() { Codigo = "B-201", Edificio = "Edificio de Ingeniería", Capacidad = 30 },
+                new() { Codigo = "LAB-1", Edificio = "Laboratorios", Capacidad = 25 }
+            };
+            db.Aulas.AddRange(aulas);
+            await db.SaveChangesAsync();
+
+            var cursos = await db.Cursos.Where(c => c.AulaId == null).OrderBy(c => c.Id).ToListAsync();
+            for (var i = 0; i < cursos.Count; i++)
+                cursos[i].AulaId = aulas[i % aulas.Count].Id;
+            await db.SaveChangesAsync();
+        }
     }
 }

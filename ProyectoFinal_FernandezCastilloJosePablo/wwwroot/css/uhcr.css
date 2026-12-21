@@ -40,4 +40,12 @@ h1, h2, h3, h4, .navbar-brand { font-family: Cambria, Georgia, serif; color: var
 .badge-lleno { background: #B23A3A; }
 .badge-azul { background: var(--uhcr-azul); }
 
+.pagination .page-item.active .page-link { background: var(--uhcr-azul); border-color: var(--uhcr-azul); }
+.pagination .page-link { color: var(--uhcr-azul); }
+
 .footer-uhcr { position: absolute; bottom: 0; width: 100%; line-height: 60px; background: #fff; border-top: 1px solid #B8C4D0; color: #5A6B7B; text-align: center; font-size: .9rem; }
+
+@media print {
+    header, footer, .no-imprimir { display: none !important; }
+    body { background: #fff; margin-bottom: 0; }
+}

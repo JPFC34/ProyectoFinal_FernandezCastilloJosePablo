@@ -1,4 +1,4 @@
-@model IEnumerable<Carrera>
+@model ListaPaginada<Carrera>
 @{
     ViewData["Title"] = "Carreras";
 }
@@ -34,3 +34,4 @@
     }
     </tbody>
 </table>
+<partial name="_Paginador" model="Model" />

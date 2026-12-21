@@ -1,0 +1,24 @@
+@model IPaginacion
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var filtros = Context.Request.Query
+        .Where(q => q.Key != "pagina")
+        .ToDictionary(q => q.Key, q => q.Value.ToString());
+}
+<p class="text-muted text-center mb-1">Total de registros: <strong>@Model.TotalRegistros</strong></p>
+@if (Model.TotalPaginas > 1)
+{
+    <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            @for (var i = 1; i <= Model.TotalPaginas; i++)
+            {
+                var ruta = new Dictionary<string, string>(filtros);
+                ruta["pagina"] = i.ToString();
+                <li class="page-item @(i == Model.PaginaActual ? "active" : "")">
+                    <a class="page-link" asp-controller="@controlador" asp-action="@accion" asp-all-route-data="ruta">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

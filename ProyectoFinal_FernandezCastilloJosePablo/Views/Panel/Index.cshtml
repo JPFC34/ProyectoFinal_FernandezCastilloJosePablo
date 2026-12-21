@@ -10,6 +10,11 @@
     <div class="col-6 col-md-3"><div class="tarjeta"><div class="icono">📚</div><div>Cursos</div><div class="numero">@Model.TotalCursos</div></div></div>
     <div class="col-6 col-md-3"><div class="tarjeta"><div class="icono">👨‍🏫</div><div>Docentes</div><div class="numero">@Model.TotalDocentes</div></div></div>
 </div>
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="tarjeta"><div class="icono">📝</div><div>Matrículas realizadas</div><div class="numero">@Model.TotalMatriculas</div></div></div>
+    <div class="col-md-6"><div class="tarjeta"><div class="icono">📅</div><div>Período con matrícula abierta</div>
+        <div class="numero" style="font-size:1.5rem">@(Model.PeriodoActual ?? "Ninguno")</div></div></div>
+</div>
 @if (Model.CursosSinDocente > 0)
 {
     <div class="alert alert-warning">⚠ Hay <strong>@Model.CursosSinDocente</strong> curso(s) sin docente asignado. <a asp-controller="Cursos" asp-action="Index">Revisar cursos</a></div>
